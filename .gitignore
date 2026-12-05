@@ -1,0 +1,39 @@
+# Python caches & build artifacts
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+.eggs/
+build/
+dist/
+.ruff_cache/
+.pytest_cache/
+.mypy_cache/
+.venv/
+venv/
+
+# Local secrets, OAuth caches & environment files
+.env
+.env.*
+!.env.example
+auth.json
+*token*.json
+*credentials*.json
+*.pem
+*.key
+
+# Generated media & runtime locks
+atelier_outputs/
+*.lock
+*.png
+*.jpg
+*.jpeg
+*.webp
+*.mp4
+*.mov
+
+# OS / IDE clutter
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/

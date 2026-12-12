@@ -39,7 +39,7 @@ __all__ = [
 ]
 
 OWNED_MARKER = "atelier-imagine-mcp"
-_USER_AGENT = "AtelierImagineMCP/0.1.0"
+_USER_AGENT = "AtelierImagineMCP/0.1.1"
 _SLUG_RE = re.compile(r"[^a-zA-Z0-9_-]+")
 
 

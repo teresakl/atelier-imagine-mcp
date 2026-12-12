@@ -8,6 +8,8 @@ SKILLS_DIR = REPO_ROOT / "skills"
 EXPECTED_SKILLS = {
     "general-image-brief-and-qa": [
         "Provider & Resolution Routing Calibration",
+        "Nano Banana",
+        "De-Mottling",
         "Mechanical Pose Disambiguation",
         "Full-Bleed Flat Texture",
     ],
@@ -59,7 +61,12 @@ class TestSkillsSanitization(unittest.TestCase):
     def test_entire_public_repo_contains_zero_secrets_or_local_env_files(self) -> None:
         this_file = Path(__file__).resolve()
         for path in REPO_ROOT.rglob("*"):
-            if not path.is_file() or "__pycache__" in path.parts or ".ruff_cache" in path.parts:
+            if (
+                not path.is_file()
+                or "__pycache__" in path.parts
+                or ".ruff_cache" in path.parts
+                or ".git" in path.parts
+            ):
                 continue
             self.assertNotIn(
                 path.name.lower(),

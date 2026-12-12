@@ -193,6 +193,47 @@ class TestBlindAuditRegressions(unittest.IsolatedAsyncioTestCase):
                     self.assertEqual(Path(res.saved_path).read_bytes(), full_blob)
                     self.assertEqual(res.video_url, "https://vidgen.x.ai/v99.mp4")
 
+    async def test_video_status_poll_retries_transient_remote_protocol_error(self) -> None:
+        poll_hits = 0
+
+        def handler(request: httpx.Request) -> httpx.Response:
+            nonlocal poll_hits
+            url = str(request.url)
+            if url.endswith("/videos/generations"):
+                return httpx.Response(200, json={"request_id": "vid_flaky_1"})
+            if url.endswith("/videos/vid_flaky_1"):
+                poll_hits += 1
+                if poll_hits == 1:
+                    raise httpx.RemoteProtocolError(
+                        "Server disconnected without sending a response."
+                    )
+                if poll_hits == 2:
+                    return httpx.Response(503, text="upstream busy")
+                return httpx.Response(
+                    200,
+                    json={"status": "done", "video": {"url": "https://vidgen.x.ai/flaky.mp4"}},
+                )
+            if url == "https://vidgen.x.ai/flaky.mp4":
+                return httpx.Response(200, content=b"\x00\x00\x00\x18ftypmp42ok")
+            return httpx.Response(404)
+
+        with tempfile.TemporaryDirectory() as tmp:
+            out_dir = Path(tmp)
+            env = {"XAI_API_KEY": "xk", "ATELIER_LOCK_DIR": str(out_dir / "locks")}
+            with patch.dict(os.environ, env, clear=True):
+                async with httpx.AsyncClient(transport=httpx.MockTransport(handler)) as client:
+                    res = await generate_video_media(
+                        provider="xai",
+                        prompt="flaky poll recovery",
+                        subject="flaky_vid",
+                        poll_interval_seconds=0.01,
+                        output_dir=out_dir,
+                        http_client=client,
+                    )
+            self.assertEqual(poll_hits, 3)
+            self.assertEqual(res.request_id, "vid_flaky_1")
+            self.assertTrue(Path(res.saved_path).is_file())
+
 
 if __name__ == "__main__":
     unittest.main()

@@ -1,12 +1,20 @@
 # atelier-imagine-mcp
 
-**Director-grade multimodal MCP server and Agent Skills for xAI Grok Imagine (`grok-imagine-image-2.0` & `grok-imagine-video-1.5`) and OpenAI GPT Image (`gpt-image-2`).**
+**Director-grade multimodal MCP server and Agent Skills built for Antigravity (and Codex, Grok Build, Pi, OpenCode, Claude Code, Cursor) — connecting OpenAI GPT Image (`gpt-image-2`) and xAI Grok Imagine (`grok-imagine-image-2.0` & `grok-imagine-video-1.5`).**
 
-Most image/video MCP wrappers pass raw one-line prompts straight to an API and drop temporary URLs on the floor. `atelier-imagine-mcp` turns any MCP-capable coding or creative agent (Grok Build, Codex, Pi, DeepSeek Harness, OpenCode, Claude Code, Cursor, Antigravity) into a disciplined visual studio:
+Antigravity already ships with native **Nano Banana (`image-generator`)**, which excels at crisp, clean surfaces, while **GPT Image 2** excels at dense narrative composition / 16-reference staging (yet often leaves mottled painterly speckling) and **Grok Imagine Video 1.5** brings keyframes to life with native stereo audio. `atelier-imagine-mcp` plugs GPT Image 2 and Grok Imagine directly into Antigravity so your agent runs a seamless **3-Stage Hybrid Studio Pipeline**:
+
+```text
+[1] atelier-imagine-mcp (GPT Image 2)     -> Dense composition, staging & <=16-ref keyframe
+[2] Antigravity Native Nano Banana        -> De-mottling pass (strips GPT speckling/muddy grain while locking pose & layout)
+[3] atelier-imagine-mcp (Grok Video 1.5)  -> Image-to-video with 3-phase motion, native audio & PyAV dBFS QC
+```
+
+Most image/video MCP wrappers pass raw one-line prompts straight to an API and drop temporary URLs on the floor. `atelier-imagine-mcp` turns Antigravity and other MCP-capable agents into a disciplined visual studio:
 
 1. **Zero-Cost Director Brief Compiler (`compile_director_brief`)**: Deterministically compiles rough ideas into structured 8-axis cinematography prompts, 4-layer quantified body kinematics, 3-phase timeline audio-sync markers, training-dense **Visual Proxy** anchors, and authentic East Asian ink brushwork (with optional `watercolor_anti_muddy=True` substitution for weaker diffusion backends).
-2. **First-Class Multimodal Generation & Cross-Provider Studio Pipeline (`generate_image` & `generate_video`)**:
-   - **Flagship Cross-Provider Workflow**: Generate ultra-detailed concept keyframes or multi-reference scenes with **OpenAI GPT Image 2** (`<=16` references), then hand the exact saved keyframe directly to **xAI Grok Imagine Video 1.5** (`source_image_path`) to animate with synchronized 3-phase motion and native stereo soundscape.
+2. **First-Class Multimodal Generation & Antigravity 3-Stage Hybrid Pipeline (`generate_image` & `generate_video`)**:
+   - **Flagship Antigravity Workflow**: Draft high-density narrative compositions or 16-reference boards with **OpenAI GPT Image 2** -> run a **Nano Banana de-mottling refinement pass** inside Antigravity (`image-generator`) to clear mottled surface grain while locking composition -> hand the crisp keyframe to **xAI Grok Imagine Video 1.5** (`source_image_path`) for synchronized 3-phase motion and native stereo soundscape.
    - **xAI Grok Imagine 2.0**: Text-to-image, single-image edits (`image`), and multi-reference consistency merges (`images`, **up to 5 references**, auto-pinning `resolution="2k", quality="medium"` for high reference fidelity) with strict aspect-ratio locking.
    - **xAI Grok Imagine Video (`grok-imagine-video-1.5` & `grok-imagine-video`)**: Automatic modality routing (`grok-imagine-video-1.5` for image-to-video I2V, `grok-imagine-video` for T2V and **up to 7 `reference_images`**), `last_frame` locking, `resume_request_id` zero-cost recovery, and **1 MB HTTP `Range` chunked resumable downloads** against mid-stream CDN drops.
    - **OpenAI GPT Image 2**: High-fidelity generation and multi-reference `images/edits` (**up to 16 references**, leveraging native high fidelity + `quality="high"` while omitting deprecated `gpt-image-1` `input_fidelity` flags that trigger errors on v2).
@@ -40,7 +48,9 @@ Available both as standalone `SKILL.md` directories in [`skills/`](skills/) and 
 pip install -e ".[qc]"
 ```
 
-### Option A: Reuse Existing Local Harness OAuth (Pi / DeepSeek Harness / Grok CLI / Codex CLI / OpenCode)
+### Option A: Antigravity Setup (`~/.gemini/config/mcp_config.json`) — Reuse Existing Local OAuth (Codex CLI / Grok CLI / Pi / DeepSeek Harness / OpenCode / Hermes)
+
+Drop this block into Antigravity's `~/.gemini/config/mcp_config.json` (or any MCP host config) to immediately bring GPT Image 2 and Grok Imagine alongside Antigravity's native Nano Banana:
 
 ```json
 {

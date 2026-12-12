@@ -1,7 +1,7 @@
 ---
 name: general-image-brief-and-qa
 description: "Universal story-driven image generation workflow, provider routing calibration, mechanical pose disambiguation, multi-subject interaction staging, flat-texture vs mockup guards, and rigorous post-generation visual QA."
-version: 1.0.0
+version: 1.1.0
 license: MIT
 ---
 
@@ -19,6 +19,18 @@ Choose backends by observed structural behavior rather than assuming higher shar
 | :--- | :--- | :--- | :--- |
 | **xAI Grok Imagine (`grok-imagine-image-2.0`)** | **Up to 5** (`image` for 1, `images` for 2–5) | Pin **`resolution="2k"` + `quality="medium"`** (`auto` falls back to `low` on generations); strong limb/paw contact geometry | Character continuity, multi-subject physical interaction, reference-anchored edits |
 | **OpenAI GPT Image (`gpt-image-2`)** | **Up to 16** (`images` array) | High reference fidelity is **always-on natively** in `gpt-image-2` (**omit** legacy `input_fidelity` or API rejects/ignores; use **`quality="high"`** for multi-ref scenes; only legacy `gpt-image-1.x` uses `input_fidelity="high"`) | Multi-sheet character/prop boards (6–16 refs), high-detail portraits, typography posters |
+| **Antigravity Native Nano Banana (`image-generator`)** | Native host reference edit | Clean surface refinement pass without API setup inside Antigravity | **De-mottling / clean-finish pass** after GPT Image 2 to strip painterly speckling & warm muddy grain while preserving GPT's superior staging |
+
+### Three-Stage Antigravity Hybrid Pipeline (GPT Draft -> Banana De-Mottling -> Grok I2V)
+`gpt-image-2` delivers best-in-class narrative staging, multi-subject composition, and 16-reference layout control, **but** frequently leaves mottled painterly speckling, warm yellowish haze, or noisy surface grain on illustrations and clean editorial renders. When running inside **Antigravity**, chain `atelier-imagine-mcp` with Antigravity's built-in **Nano Banana (`image-generator`)**:
+
+1. **Stage 1 — Structural Composition (`atelier-imagine-mcp` -> `gpt-image-2`)**:
+   Compile the brief via `compile_director_brief` and generate the dense narrative keyframe or multi-reference composition via `generate_image(provider="openai")`.
+2. **Stage 2 — Surface De-Mottling Refinement (Antigravity Native Nano Banana / `image-generator`)**:
+   Feed the saved GPT Image 2 keyframe into Antigravity's native `image-generator` (Nano Banana) as the sole locked reference with an explicit preservation + de-mottling brief:
+   `Use the attached image as a strict composition, pose, expression, and lighting lock. Eliminate mottled painterly speckling, muddy warm-yellow color cast, and noisy canvas grain; re-render clean translucent gradients, crisp edge clarity, balanced neutral-luminous color separation, and refined surface finish. Do NOT alter anatomy, hand/paw geometry, framing, or background layout.`
+3. **Stage 3 — Motion & Native Audio (`atelier-imagine-mcp` -> `grok-imagine-video-1.5`)**:
+   Pass the Banana-cleaned keyframe straight to `generate_video(provider="xai", source_image_path=...)` with a 3-phase timeline brief, then verify dimensions and dBFS loudness with `inspect_media_qc`.
 
 ### Maximizing Reference Precision (Anti-Cross-Bleed Protocol)
 1. **Explicit Per-Index Role Binding**: Adding more reference images degrades likeness if roles are left implicit (the model averages faces across all uploaded photos). Bind every index explicitly:

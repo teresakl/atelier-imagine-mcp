@@ -588,9 +588,25 @@ async def generate_video_media(
 
             status_path = spec.video_status_path_template.format(request_id=request_id)
             status_url = f"{auth.base_url}{status_path}"
+            consecutive_net_errors = 0
             for poll_idx in range(1, max_polls + 1):
-                poll_resp = await client.get(status_url, headers=auth.headers)
-                poll_resp.raise_for_status()
+                try:
+                    poll_resp = await client.get(status_url, headers=auth.headers)
+                    if poll_resp.status_code in {502, 503, 504}:
+                        raise httpx.RemoteProtocolError(
+                            f"Transient HTTP {poll_resp.status_code} during status poll"
+                        )
+                    poll_resp.raise_for_status()
+                except httpx.TransportError as exc:
+                    consecutive_net_errors += 1
+                    if consecutive_net_errors >= 5:
+                        raise RuntimeError(
+                            f"Video request {request_id} lost connection while polling "
+                            f"(retry via resume_request_id='{request_id}'): {exc}"
+                        ) from exc
+                    await asyncio.sleep(poll_interval_seconds)
+                    continue
+                consecutive_net_errors = 0
                 state_data = poll_resp.json()
                 status = str(state_data.get("status", "")).lower()
                 if status in {"done", "completed", "succeeded"}:
@@ -601,8 +617,16 @@ async def generate_video_media(
                         else state_data.get("url")
                     )
                     if not isinstance(video_url, str) or not video_url:
-                        raise RuntimeError("Completed video response lacks download url.")
-                    vid_bytes = await download_media_resumable(client, video_url)
+                        raise RuntimeError(
+                            f"Completed video {request_id} response lacks download url."
+                        )
+                    try:
+                        vid_bytes = await download_media_resumable(client, video_url)
+                    except (httpx.HTTPError, RuntimeError) as exc:
+                        raise RuntimeError(
+                            f"Video {request_id} download failed "
+                            f"(retry via resume_request_id='{request_id}'): {exc}"
+                        ) from exc
                     saved = save_versioned_media(
                         target_dir,
                         subject=subject,
@@ -621,7 +645,10 @@ async def generate_video_media(
                     raise RuntimeError(f"Video generation {request_id} failed ({status}).")
                 await asyncio.sleep(poll_interval_seconds)
 
-            raise TimeoutError(f"Video request {request_id} timed out after {max_polls} polls.")
+            raise TimeoutError(
+                f"Video request {request_id} timed out after {max_polls} polls "
+                f"(retry via resume_request_id='{request_id}')."
+            )
 
 
 async def _run_vision_check(

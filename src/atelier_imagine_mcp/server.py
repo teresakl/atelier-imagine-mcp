@@ -30,7 +30,9 @@ mcp = FastMCP(
     instructions=(
         "Director-grade image & video studio MCP for xAI Grok Imagine 2.0 / Video 1.5 "
         "and OpenAI GPT Image 2 with multi-harness OAuth discovery, PKCE/Device login, "
-        "single-lane serialized execution, and automated media QC."
+        "single-lane serialized execution, and automated media QC. When running inside "
+        "Antigravity, chain GPT Image 2 keyframes -> Antigravity native Nano Banana "
+        "(image-generator) de-mottling refinement -> Grok Video 1.5 I2V for crisp motion."
     ),
 )
 
